@@ -1,0 +1,4 @@
+.env
+/dags/examples/
+/logs
+/config
