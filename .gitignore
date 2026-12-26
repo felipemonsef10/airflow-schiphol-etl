@@ -2,3 +2,4 @@
 /dags/examples/
 /logs
 /config
+__pycache__/

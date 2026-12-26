@@ -9,7 +9,7 @@ import os
 sys.path.append(os.path.dirname(__file__))
 from utils.schiphol_auth import criar_task_auth # type: ignore
 from utils.paginations import next_page
-from dags.schiphol.utils.help_aircrafttypes import transform_aircrafttypes_func, load_aircrafttypes_func # type: ignore
+from utils.help_aircrafttypes import transform_aircrafttypes_func, load_aircrafttypes_func # type: ignore
 
 
 with DAG(
@@ -26,8 +26,8 @@ with DAG(
         endpoint='/aircrafttypes',
         method='GET',
         headers={'Accept': 'application/json', 'Authorization': "Bearer {{ ti.xcom_pull(task_ids='schiphol_auth') }}"},
-        response_filter=lambda response: [r.json() for r in response],
         pagination_function=next_page,
+        response_filter=lambda response: [r.json() for r in response],
         log_response=True
     )    
     
