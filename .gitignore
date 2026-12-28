@@ -3,3 +3,5 @@
 /logs
 /config
 __pycache__/
+/dags/schiphol/teste.py
+comandos_airflow.txt
