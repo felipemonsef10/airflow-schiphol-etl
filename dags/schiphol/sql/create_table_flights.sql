@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS flights (
     -- identificador vindo do payload (use-o como PK para idempotência)
-    id SERIAL PRIMARY KEY,
+    id TEXT PRIMARY KEY,
 
     -- aircraftType.*
     aircrafttype_iata_main VARCHAR(8),

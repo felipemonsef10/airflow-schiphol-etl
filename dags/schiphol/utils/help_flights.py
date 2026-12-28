@@ -143,8 +143,10 @@ def load_flights_func(conn_id: str, **context):
         print("Transform não retornou linhas. Encerrando sem load.")
         return 0
 
+    por_id = {r["id"]: r for r in rows if r.get("id")}
+
     values = []
-    for r in rows:
+    for flight_id, r in por_id.items():
 
         aircraftType_iataMain = r.get("aircraftType_iataMain")
         aircraftType_iataSub = r.get("aircraftType_iataSub")
@@ -184,6 +186,7 @@ def load_flights_func(conn_id: str, **context):
 
         values.append(
             (
+                flight_id,
                 #  aircraftType.*
                 aircraftType_iataMain,
                 aircraftType_iataSub,
@@ -229,6 +232,7 @@ def load_flights_func(conn_id: str, **context):
     hook = PostgresHook(postgres_conn_id=conn_id)
     sql = """
     INSERT INTO flights (
+        id,
         aircrafttype_iata_main,
         aircrafttype_iata_sub,
         route,
@@ -260,7 +264,39 @@ def load_flights_func(conn_id: str, **context):
         expected_time_on_belt,
         expected_security_filter,
         public_estimated_off_block_time
-    ) VALUES %s;
+    ) VALUES %s
+    ON CONFLICT (id) DO UPDATE SET
+        aircrafttype_iata_main = EXCLUDED.aircrafttype_iata_main,
+        aircrafttype_iata_sub = EXCLUDED.aircrafttype_iata_sub,
+        route = EXCLUDED.route,
+        codeshares = EXCLUDED.codeshares,
+        flight_states = EXCLUDED.flight_states,
+        eu = EXCLUDED.eu,
+        visa = EXCLUDED.visa,
+        flight_direction = EXCLUDED.flight_direction,
+        flight_name = EXCLUDED.flight_name,
+        flight_number = EXCLUDED.flight_number,
+        gate = EXCLUDED.gate,
+        pier = EXCLUDED.pier,
+        is_operational_flight = EXCLUDED.is_operational_flight,
+        main_flight = EXCLUDED.main_flight,
+        prefix_iata = EXCLUDED.prefix_iata,
+        prefix_icao = EXCLUDED.prefix_icao,
+        airline_code = EXCLUDED.airline_code,
+        aircraft_registration = EXCLUDED.aircraft_registration,
+        service_type = EXCLUDED.service_type,
+        terminal = EXCLUDED.terminal,
+        estimated_landing_time = EXCLUDED.estimated_landing_time,
+        last_updated_at = EXCLUDED.last_updated_at,
+        actual_landing_time = EXCLUDED.actual_landing_time,
+        schedule_datetime = EXCLUDED.schedule_datetime,
+        actual_off_block_time = EXCLUDED.actual_off_block_time,
+        expected_time_boarding = EXCLUDED.expected_time_boarding,
+        expected_time_gate_closing = EXCLUDED.expected_time_gate_closing,
+        expected_time_gate_open = EXCLUDED.expected_time_gate_open,
+        expected_time_on_belt = EXCLUDED.expected_time_on_belt,
+        expected_security_filter = EXCLUDED.expected_security_filter,
+        public_estimated_off_block_time = EXCLUDED.public_estimated_off_block_time;;
     """
 
     # Execução em lote, performática

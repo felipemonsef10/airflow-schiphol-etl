@@ -40,15 +40,20 @@ def load_destinations_func(conn_id: str, ti: RuntimeTaskInstance):
         print('Transform não retornou linhas. Encerrado sem load.')
         return
         
-    values = []
-    
+    por_iata = {}
+
     for row in rows:
         name = row.get('name', '')
         city = row.get('city', '')
         country = row.get('country', '')
         iata = row.get('iata', '')
-        
-        values.append((name, city, country, iata))
+
+        if not iata:
+            continue
+
+        por_iata[iata] = (name, city, country, iata)
+
+    values = list(por_iata.values())
     
     if not values:
         raise AirflowException('Após validação, não há linhas válidas para inserir.')
@@ -57,7 +62,11 @@ def load_destinations_func(conn_id: str, ti: RuntimeTaskInstance):
     
     sql = """
         INSERT INTO destinations (name, city, country, iata)
-        VALUES %s;
+        VALUES %s
+        ON CONFLICT (iata) DO UPDATE SET
+            name = EXCLUDED.name,
+            city = EXCLUDED.city,
+            country = EXCLUDED.country;
     """
     
     with hook.get_conn() as conn:
