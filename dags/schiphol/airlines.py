@@ -11,10 +11,18 @@ from utils.schiphol_auth import criar_task_auth
 from utils.paginations import next_page
 from utils.help_airlines import transform_airlines_func, load_airlines_func # type: ignore
 
+from pendulum import datetime, duration
 
 with DAG(
     dag_id='schiphol_airlines',
-    description='',
+    description='Processo de ETL para dados de linhas aéreas',
+    tags=['ETL', 'Schiphol'],
+    start_date=datetime(2026, 12, 27),
+    schedule='50 02 * * *',
+    default_args={
+        'retries': 3,
+        'retry_delay': duration(seconds=60)
+    },
     catchup=False
 ) as dag:
     

@@ -11,10 +11,18 @@ from utils.schiphol_auth import criar_task_auth # type: ignore
 from utils.paginations import next_page
 from utils.help_aircrafttypes import transform_aircrafttypes_func, load_aircrafttypes_func # type: ignore
 
+from pendulum import datetime, duration
 
 with DAG(
     dag_id='schiphol_aircrafttypes',
-    description='',
+    description='Processo de ETL para dados de aeronaves',
+    tags=['ETL', 'Schiphol'],
+    start_date=datetime(2026, 12, 27),
+    schedule='50 02 * * *',
+    default_args={
+        'retries': 3,
+        'retry_delay': duration(seconds=60)
+    },
     catchup=False
 ) as dag:
     
