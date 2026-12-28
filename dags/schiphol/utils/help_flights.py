@@ -296,7 +296,7 @@ def load_flights_func(conn_id: str, **context):
         expected_time_gate_open = EXCLUDED.expected_time_gate_open,
         expected_time_on_belt = EXCLUDED.expected_time_on_belt,
         expected_security_filter = EXCLUDED.expected_security_filter,
-        public_estimated_off_block_time = EXCLUDED.public_estimated_off_block_time;;
+        public_estimated_off_block_time = EXCLUDED.public_estimated_off_block_time;
     """
 
     # Execução em lote, performática
