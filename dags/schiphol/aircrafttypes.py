@@ -49,4 +49,4 @@ with DAG(
     )
     
     
-    task_auth >> extract_aircrafttypes >> transform_aircrafttypes >> create_table >> load_aircrafttypes
+    task_auth >> extract_aircrafttypes >> transform_aircrafttypes >> create_table >> load_aircrafttypes # type: ignore
